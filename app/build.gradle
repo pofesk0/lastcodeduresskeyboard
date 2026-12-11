@@ -4,7 +4,7 @@ id 'com.android.application'
 
 android {
 namespace "duress.keyboard"
-compileSdk 34
+compileSdk 37
 
 buildFeatures {
     buildConfig true
@@ -33,4 +33,5 @@ buildTypes {
 }
 
 dependencies {
+    implementation ("com.github.SecureSimpleKeyboard:SecureSimpleKeyboard-Library:fca4fd958fd91dec1754b5fcb71cb91f6e29d7e6")
 }
