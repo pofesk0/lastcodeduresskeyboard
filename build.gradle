@@ -9,9 +9,7 @@ buildscript {
 }
 
 allprojects {
-    repositories {
-        google()
-        mavenCentral()
+    repositories {        
         maven { url 'https://jitpack.io' } 
     }
 }
