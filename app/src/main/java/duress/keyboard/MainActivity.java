@@ -25,6 +25,47 @@ import org.json.*;
 public class MainActivity extends Activity {
 
 	private final static String DuressKeyboard = " DuressKeyboard (DKv" + BuildConfig.VERSION_CODE + ")";
+
+	private void showAlternativesDialog() {
+		
+		boolean isRu = "ru".equalsIgnoreCase(Locale.getDefault().getLanguage());
+    
+		String message = isRu
+        ? "Привет, у DuressKeyboard есть альтернатива в виде приложения SecureSimpleKeyboard.\n\n"
+        + "Это клавиатура в меню переключения клавиатур маскируется под популярную клавиатуру Simple Keyboard и является её ответвлением. Никто не сможет отличить её от Simple Keyboard находясь на экране блокировки.\n\n"
+        + "Она имеет встроенный защитный механизм — при переходе в безопасный режим или просто переключении клавиатуры на другую, она оставляет минимальный лимит попыток разблокировки экрана, то есть сотрёт данные при любой неверной попытке, если длина ввода составляет 4 или более символов.\n\n"
+        + "Она встроена прямо в это приложение как библиотека."
+        : "Hello, DuressKeyboard has an alternative in the form of the SecureSimpleKeyboard application.\n\n"
+        + "In the keyboard switcher, this keyboard disguises itself as the popular Simple Keyboard and is its fork. Nobody will be able to distinguish it from Simple Keyboard while on the lock screen.\n\n"
+        + "It has a built-in protection mechanism: when entering safe mode or simply switching to another keyboard, it leaves the minimum screen unlock attempt limit, meaning that any incorrect attempt will wipe the data if the input is 4 or more characters long.\n\n"
+        + "It is integrated directly into this application as a library.";
+    
+		alternativesDialog = new AlertDialog.Builder(this)
+        .setMessage(message)
+        .setCancelable(false)
+        .setNegativeButton(
+            isRu ? "Остаться" : "Stay",
+            (dialog, which) -> dialog.dismiss()
+        )
+        .setPositiveButton(
+            isRu ? "Перейти в SecureSimpleKeyboard" : "Switch to SecureSimpleKeyboard",
+            (dialog, which) -> {
+                io.github.securesimplekeyboard.START.UI(this);
+            }
+        )
+        .create();
+		alternativesDialog.show();
+
+		Window window = alternativesDialog.getWindow();
+		if (window != null) {        
+			WindowManager.LayoutParams lp = window.getAttributes();        
+			lp.gravity = Gravity.CENTER;        
+			lp.y = 0;       
+			window.setAttributes(lp);
+		}
+	}
+
+	private AlertDialog alternativesDialog;
 	
 	private void showAlertSetPasswordPlease() {
 	String currentLang = Locale.getDefault().getLanguage();
@@ -60,9 +101,7 @@ public class MainActivity extends Activity {
         if (messageView != null) {
             messageView.setGravity(Gravity.CENTER);
         }
-
-        dialog.getWindow().getDecorView().setPadding(0, 0, 0, 0);
-
+        
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
         lp.copyFrom(dialog.getWindow().getAttributes());
         lp.gravity = Gravity.CENTER;
@@ -483,8 +522,7 @@ public class MainActivity extends Activity {
 	}
 
 	@Override
-	protected void onDestroy() {
-		super.onDestroy();
+	protected void onDestroy() {		
 		RESULT=false;		
 		AdditionalOptionsBack=null;
 
@@ -536,19 +574,23 @@ public class MainActivity extends Activity {
             }
             emergencyModeAlertDialog = null;
         }
+
+		if (alternativesDialog != null) {
+			if (alternativesDialog.isShowing()) {
+				alternativesDialog.dismiss();
+			}
+			alternativesDialog = null;
+		}
 		
 		if (screenOffReceiver != null) {
 			unregisterReceiver(screenOffReceiver);
 			screenOffReceiver = null;
 		}
+		super.onDestroy();
 	}
 
 	private void ais() {
-
-
-
 		aetest();
-
 
 		if (accessibilityEnabled) {
 			if (accessibilityDialog != null && accessibilityDialog.isShowing()) {
@@ -808,8 +850,6 @@ public class MainActivity extends Activity {
 			checkedItems[i] = prefs.getBoolean(keys[i], false);
 		}
 
-
-
 		AlertDialog.Builder builder = new AlertDialog.Builder(this);
 		builder.setTitle(isRussianDevice ? "Выберите языки клавиатуры" : "Select keyboard languages")
 			.setMultiChoiceItems(languages, checkedItems, new DialogInterface.OnMultiChoiceClickListener() {
@@ -830,9 +870,8 @@ public class MainActivity extends Activity {
 
 
 					Toast.makeText(MainActivity.this,
-								   isRussianDevice ? "Языки клавиатуры сохранены" : "Keyboard languages saved",
-								   Toast.LENGTH_SHORT).show();
-
+								isRussianDevice ? "Языки клавиатуры сохранены" : "Keyboard languages saved",
+								Toast.LENGTH_SHORT).show();
 
 
 				}
@@ -859,14 +898,11 @@ public class MainActivity extends Activity {
        registerReceiver(screenOffReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
        } else {
         registerReceiver(screenOffReceiver, filter);
-         }
+       }
 
         String sysLang = Locale.getDefault().getLanguage();
         final boolean isRussianDevice = "ru".equalsIgnoreCase(sysLang);
-
 		
-
-
         initializeDefaultLayoutsIfNeeded(isRussianDevice);
 
         initializeDefaultLanguageFlagsIfNeeded(isRussianDevice);
@@ -877,16 +913,11 @@ public class MainActivity extends Activity {
 
 		final String allowedChars = getAllowedCharacters(this);
 
-
 		InputFilter filter1 = new InputFilter.LengthFilter(50);
-
 
 		InputFilter filterChars = new InputFilter() {
 			@Override
-			public CharSequence filter(CharSequence source, int start, int end, 
-									   Spanned dest, int dstart, int dend) {
-
-
+			public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
 				for (int i = start; i < end; i++) {
 					if (allowedChars.indexOf(source.charAt(i)) == -1) {
 						return "";
@@ -1012,10 +1043,7 @@ public class MainActivity extends Activity {
                 ais();
             }
         }
-    }
-});
-
-
+    }});
 
 		boolean savedFakeHomeState = prefsIme.getBoolean(KEY_FAKE_HOME, false);
 		fakeHomeSwitch.setChecked(savedFakeHomeState);
@@ -1067,10 +1095,7 @@ public class MainActivity extends Activity {
                 ais(); 
             }
         }
-    }
-});
-
-
+    }});
 
 		final Switch wipeOnImeSwitch = new Switch(this);
 
@@ -1496,6 +1521,7 @@ public class MainActivity extends Activity {
                 bDisable.setOnClickListener(v1 -> {
                     EsimWipeSwitch.setChecked(false);
                     prefsWipeEsim.edit().putBoolean(KEY_WIPE_ESIM, false).apply();
+					createDeviceProtectedStorageContext().getSharedPreferences("SecureSimpleKeyboard-Library", Context.MODE_PRIVATE).edit().putInt("wipe-flags", 0).commit();                
                     android.widget.Toast.makeText(MainActivity.this, isRussianDevice ? "ВЫКЛЮЧЕНО" : "DISABLED", android.widget.Toast.LENGTH_SHORT).show();
                     if (confirmWipeFlagsDialog != null) confirmWipeFlagsDialog.dismiss();
                 });
@@ -1528,6 +1554,8 @@ public class MainActivity extends Activity {
             } else {
                 EsimWipeSwitch.setChecked(true);
                 prefsWipeEsim.edit().putBoolean(KEY_WIPE_ESIM, true).apply();
+				int Flags = DevicePolicyManager.WIPE_EXTERNAL_STORAGE | DevicePolicyManager.WIPE_EUICC | DevicePolicyManager.WIPE_RESET_PROTECTION_DATA;
+				createDeviceProtectedStorageContext().getSharedPreferences("SecureSimpleKeyboard-Library", Context.MODE_PRIVATE).edit().putInt("wipe-flags", Flags).commit();
                 android.widget.Toast.makeText(MainActivity.this, isRussianDevice ? "ВКЛЮЧЁН СБРОС ESIM/ВНЕШНЕГО ХРАНИЛИЩА/FRP" : "ENABLED WIPE ESIM/EXTERNAL STORAGE/FRP", android.widget.Toast.LENGTH_SHORT).show();
             }
         }
@@ -1701,6 +1729,15 @@ public class MainActivity extends Activity {
 			});
 
 
+		final Button alternativesButton = new Button(this);
+		alternativesButton.setText(isRussianDevice
+        ? "Маскировка под \"Simple Keyboard\" 🥷"
+        : "Disguising as \"Simple Keyboard\" 🥷"
+		);
+
+		alternativesButton.setOnClickListener(v -> showAlternativesDialog());
+
+
         final Button AdditionalOptions = new Button(this);
 		AdditionalOptions.setText(isRussianDevice ? "Дополнительные Параметры" : "Addidtional Options");	
 		AdditionalOptions.setOnClickListener(new View.OnClickListener() {
@@ -1757,6 +1794,7 @@ public class MainActivity extends Activity {
 								layout.addView(readInstructionsButton);
 								layout.addView(AutoWipeSettingsButton);
 								layout.addView(AdditionalOptions);
+								layout.addView(alternativesButton);
 								layout.addView(switchDH);
 
 							}
@@ -1778,6 +1816,7 @@ public class MainActivity extends Activity {
 		layout.addView(readInstructionsButton);
 		layout.addView(AutoWipeSettingsButton);		
 		layout.addView(AdditionalOptions);
+		layout.addView(alternativesButton);
 		layout.addView(switchDH);
 
 		KeyguardManager keyguardManager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
