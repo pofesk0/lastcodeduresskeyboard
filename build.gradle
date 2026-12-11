@@ -3,8 +3,7 @@ buildscript {
         google()
         mavenCentral()
     }
-    dependencies {
-        
+    dependencies {        
         classpath 'com.android.tools.build:gradle:9.1.1' 
     }
 }
