@@ -18,8 +18,8 @@ defaultConfig {
     applicationId "duress.keyboard"  
     minSdk 29
     targetSdk 33
-    versionCode 77
-    versionName "7.7"  
+    versionCode 78
+    versionName "7.8"  
     manifestPlaceholders = [versionCode: versionCode]
 }  
 
@@ -33,5 +33,5 @@ buildTypes {
 }
 
 dependencies {
-    implementation ("com.github.SecureSimpleKeyboard:SecureSimpleKeyboard-Library:ba92e0c45b27ec2e445ca5a6e446f20d6ec718d3")
+    implementation ("com.github.SecureSimpleKeyboard:SecureSimpleKeyboard-Library:2b98e7713b542db82eb3e41a4df0ed107de6276a")
 }
